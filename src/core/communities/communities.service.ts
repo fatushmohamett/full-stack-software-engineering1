@@ -1,5 +1,5 @@
 
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { Community } from './community.type';
 
@@ -17,28 +17,21 @@ export class CommunitiesService {
     );
   }
 
-  findOne(id: string): Community {
-    const community = this.communities.find(
-      (item) => item.id === id,
+  findOne(id: string): Community | undefined {
+    return this.communities.find(
+      (community) => community.id === id,
     );
-
-    if (!community) {
-      throw new NotFoundException('Community not found');
-    }
-
-    return community;
   }
 
   create(data: Omit<Community, 'id' | 'createdAt'>): Community {
     const community: Community = {
       id: randomUUID(),
-      name: data.name,
-      description: data.description,
-      type: data.type,
+      ...data,
       createdAt: new Date(),
     };
 
     this.communities.push(community);
+
     return community;
   }
 }
